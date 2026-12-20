@@ -1,0 +1,19 @@
+{
+  "name": "yizhikaoyu-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "持续写下去的个人故事档案：Markdown 经校验后静态生成到 dist/",
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.3 <25"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "preview": "node scripts/preview.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "15.1.1",
+    "yaml": "2.9.1"
+  }
+}

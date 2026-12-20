@@ -1,0 +1,32 @@
+# 依赖与生成产物（dist/ 永远由构建重新生成，不手工编辑、不提交）
+node_modules/
+dist/
+coverage/
+.netlify/
+
+# 本地私有草稿与原始材料：构建器完全不读取这些目录。
+# 最稳妥的做法是把它们放在仓库外；如确有需要放仓库内，请用下面的名字并确认被忽略。
+drafts/
+private/
+local-private/
+**/_drafts/
+**/_private/
+*.private.md
+*.draft.md
+
+# 临时文件、备份与日志
+*.log
+npm-debug.log*
+tmp/
+.tmp/
+.dist.tmp-*/
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 本地环境变量与密钥（本项目不需要任何密钥；不要提交）
+.env
+.env.*
+!.env.example

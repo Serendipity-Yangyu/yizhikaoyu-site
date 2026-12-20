@@ -1,0 +1,1 @@
+fixture note under public/media; copied because public/media/** is the published media whitelist
