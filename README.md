@@ -5,8 +5,8 @@
 > **当前状态（重要）**
 > - 站点在生产内容目录里**没有任何真实故事**：`content/timeline/`、`content/chapters/`、`public/media/` 只有 `.gitkeep`；`content/_templates/` 只有空白模板。
 > - 首页与全站文案目前都是**暂定占位**，集中在 `src/site.config.mjs`（“我的故事”等 5 项），所有者确认后可只改这一个文件。
-> - 已实现内容管线、校验、测试、`noindex` 兜底与本地预览；`netlify.toml` 只是配置，尚未在 Netlify 上实测或部署。
-> - 本仓库的维护流程不含自动 `git commit/push`、部署或修改 Netlify 后台；这些动作须由所有者明确授权并另行执行。
+> - 已实现内容管线、校验、测试、`noindex` 兜底与本地预览；2026-12-20 按所有者指示推送到 `main` 后，Netlify 已自动构建并发布成功，线上 `https://yizhikaoyu.com` 已切到这个新骨架（当前为空内容占位）。
+> - 本仓库的维护流程不含自动 `git commit/push`、部署或修改 Netlify 后台；每次推送与发布仍须由所有者明确授权。
 
 产品依据与开发协作契约属于所有者本地的内部资料，不随公开仓库发布；公开仓库的日常维护以本 README、`content/_templates/` 与构建器校验为准。
 
@@ -232,8 +232,8 @@ npm run preview -- [--port <0-65535>] [--dir <dir>] [--host 127.0.0.1|localhost]
 
 - `package.json`：`"type": "module"`、`engines.node: ">=24.22.3 <25"`、脚本 `build` / `test` / `preview`；`dependencies` 为精确版本 `markdown-it: 15.1.1`、`yaml: 2.9.1`。`package-lock.json` 由真实 `npm install` 生成，请用 `npm ci` 安装，不要手写或删除锁文件，也不要提交其它包管理器的锁文件。
 - `netlify.toml`：`[build] command = "npm run build"`、`publish = "dist"`；`[build.environment] NODE_VERSION = "24.22.3"`。Netlify 应在仓库根执行构建（其默认安装步骤使用 npm 与 `package-lock.json`），成功后发布 `dist/`。
-- Node 24.22.3 在 Netlify 构建镜像上的可用性以 Netlify 官方文档为准（<https://docs.netlify.com/configure-builds/manage-dependencies/#node-js-version>；Node 版本信息 <https://nodejs.org/en/about/previous-releases>）。**本次没有在 Netlify 上实际构建或发布，不能把本地 `npm run build` 成功当作线上已验证。**
-- 部署沿用现有 GitHub → Netlify 链路（若已连接）：提交并推送 → Netlify 按 `netlify.toml` 构建并发布 `dist/`。Deploy Preview、生产部署、修改 Netlify 后台都是独立授权动作，不在本维护流程里自动执行。上线前请核对：生产分支与环境变量正确、Deploy Preview 实际构建成功并检查页面、没有私密/未授权内容进入待推送的提交与历史、GitHub 仓库可见性与 Netlify 访问范围符合预期。
+- Node 24.22.3 在 Netlify 构建镜像上的可用性以 Netlify 官方文档为准（<https://docs.netlify.com/configure-builds/manage-dependencies/#node-js-version>；Node 版本信息 <https://nodejs.org/en/about/previous-releases>）。**2026-12-20 首次部署已成功**：推送到 `main` 后 Netlify 按 `netlify.toml` 自动构建并发布，线上首页/时间线与本地空内容构建一致（标题“我的故事”、空态、同源资源可访问）；未逐行查看 Netlify 构建日志。本地 `npm run build` 成功本身不等于线上已验证，后续仍应在每次上线后实际访问检查。
+- 部署沿用现有 GitHub → Netlify 链路：推送到 `main` 会自动按 `netlify.toml` 构建并发布 `dist/`，因此推送前须获得所有者明确授权。Deploy Preview、生产部署、修改 Netlify 后台都是独立动作，不在日常内容维护里自动执行。上线前请核对：生产分支与环境变量正确、没有私密/未授权内容进入待推送的提交与历史、GitHub 仓库可见性与 Netlify 访问范围符合预期。
 - 直接访问深层链接与刷新依赖各路由的实体 `index.html`（已生成），不依赖 SPA 重写；不存在的路径由 Netlify 返回 404。
 
 ## 9. 私人草稿、未发布材料与 noindex 的边界

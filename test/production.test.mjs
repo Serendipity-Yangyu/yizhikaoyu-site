@@ -350,7 +350,7 @@ test('真实模板的首页/时间线：预览最后 4 条、年份主题索引�
   }
 });
 
-test('真实模板的章节页：问题只包住正文、答案别名不落入 HTML、标题降级、音频/题注/关联节点/季节钩子', () => {
+test('真实模板的章节页：问题只包住正文、答案别名仅嵌入静态 JSON 而非可执行脚本、标题降级、音频/题注/关联节点/季节钩子', () => {
   assert.equal(populatedBuild.status, 0, populatedBuild.stderr);
   const first = read(populatedOut, 'chapters/first-chapter/index.html');
   const second = read(populatedOut, 'chapters/second-chapter/index.html');
