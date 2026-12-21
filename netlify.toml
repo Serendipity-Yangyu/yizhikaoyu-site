@@ -1,11 +1,14 @@
-# Netlify 构建配置。
-# Node 版本按 docs/build-contract.md 固定为 24.22.3；该版本在 Netlify 上的实际支持情况
-# 以 Netlify 官方文档为准（https://docs.netlify.com/configure-builds/manage-dependencies/#node-js-version），
-# 本仓库未在 Netlify 上实测。第三方依赖由 package-lock.json 锁定。
+# Netlify 构建配置。Node 版本固定为 24.22.3。
+# 站点是纯静态多页 HTML：构建只校验并复制 site/ 到 dist/，不依赖任何第三方库或网络请求。
 
 [build]
   command = "npm run build"
   publish = "dist"
+
+[build.processing.html]
+  # 保持 index.html / answer.html / timeline.html / gift.html 的 .html 地址；
+  # 避免自动 pretty URL 重定向改变路径，确保 ?passed=1 的入口校验在真实部署上照常工作。
+  pretty_urls = false
 
 [build.environment]
   NODE_VERSION = "24.22.3"

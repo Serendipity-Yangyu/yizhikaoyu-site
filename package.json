@@ -2,7 +2,7 @@
   "name": "yizhikaoyu-site",
   "version": "0.1.0",
   "private": true,
-  "description": "持续写下去的个人故事档案：Markdown 经校验后静态生成到 dist/",
+  "description": "Serendipity：本地/线上共用的纯静态多页故事网站，构建只校验并复制 site/ 到 dist/",
   "type": "module",
   "engines": {
     "node": ">=24.22.3 <25"
