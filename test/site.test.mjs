@@ -4,6 +4,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { cleanupTemps, hashTree, listAllFiles, tempDir, writeFixtureFiles } from './helpers/env.mjs';
@@ -118,7 +119,7 @@ test('四页元信息：中文 lang、doctype、恰好一条 noindex, nofollow�
   assert.match(headers, /X-Content-Type-Options:\s*nosniff/);
 });
 
-test('页面内容契约：新标题/按钮/问题/答案、7 张交错卡片、礼物入口与落款；旧副标语和导航不存在', () => {
+test('页面内容契约：新标题/按钮/问题/答案、数据驱动的交错卡片、礼物入口与落款；旧副标语和导航不存在', () => {
   const home = read(built.out, 'index.html');
   assert.match(home, /<title>天色渐晚，故事伊始｜Serendipity<\/title>/);
   assert.ok(home.includes('天色渐晚，故事伊始'));
@@ -143,15 +144,32 @@ test('页面内容契约：新标题/按钮/问题/答案、7 张交错卡片、
   assert.equal(/\b(?:fetch|XMLHttpRequest|localStorage|sessionStorage|indexedDB)\b/.test(answerJs), false);
 
   const timeline = read(built.out, 'timeline.html');
-  assert.equal((timeline.match(/<article class="tl-card/g) ?? []).length, 7, '应有 7 张时间线卡片');
-  assert.equal((timeline.match(/class="timeline-entry(?:\s|")/g) ?? []).length, 7);
+  assert.ok(timeline.includes('id="timeline-track"'));
+  assert.ok(timeline.includes('src="timeline.js"'));
+  assert.equal((timeline.match(/<article class="tl-card/g) ?? []).length, 0, '时间线 HTML 不应再硬编码卡片');
+  assert.equal(timeline.includes('<h2>初识</h2>'), false, '卡片文案应在时间线数据文件里，而不是 HTML 里');
   assert.ok(timeline.includes('id="timeline-heading"'));
   assert.ok(timeline.includes('从初识，到一份心意'));
-  assert.equal((timeline.match(/href="gift\.html\?passed=1"/g) ?? []).length, 2, '礼物节点与页脚应带入口');
-  assert.ok(timeline.includes('class="tl-card tl-card--gift"'));
+  assert.ok(timeline.includes('href="gift.html?passed=1"'), '页脚礼物入口应带 passed=1');
   assert.equal(timeline.includes('把值得记住的时刻'), false);
   assert.equal(/class="gift-branch"/.test(timeline), false);
   assert.equal(/class="cover cover--timeline"/.test(timeline), false, '时间线页不应再有整屏湖景页首');
+
+  const dataSource = read(built.out, 'timeline-data.js');
+  const sandbox = { window: {} };
+  vm.runInNewContext(dataSource, sandbox, { filename: 'timeline-data.js' });
+  const cards = sandbox.window.TIMELINE_CARDS;
+  assert.ok(Array.isArray(cards), '数据文件应定义 TIMELINE_CARDS 数组');
+  assert.ok(cards.length >= 1, '数据文件应至少有一张时间线卡片');
+  assert.ok(cards.every((card) => card && typeof card === 'object' && typeof card.title === 'string' && card.title.trim().length > 0));
+  const giftEntries = cards.filter((card) => card.featured === true && card.link);
+  assert.ok(giftEntries.length >= 1, '应至少有一张带入口的高亮卡片');
+  assert.ok(giftEntries.some((card) => card.link.href === 'gift.html?passed=1' && typeof card.link.text === 'string' && card.link.text.trim().length > 0));
+  const timelineJs = read(built.out, 'timeline.js');
+  assert.match(timelineJs, /getElementById\('timeline-track'\)/);
+  assert.match(timelineJs, /script\.src = 'timeline-data\.js'/);
+  assert.match(timelineJs, /document\.createTextNode/);
+  assert.match(timelineJs, /safeHref/);
 
   const gift = read(built.out, 'gift.html');
   assert.ok(gift.includes('从一个问题，'));
@@ -224,4 +242,23 @@ test('安全失败：危险 --out 被拒绝；site 校验失败时保留旧产�
   assert.equal(fs.existsSync(path.join(fakeOut, 'old-marker.txt')), true, '失败的构建不应清空旧产物');
   assert.equal(fs.existsSync(path.join(fakeOut, 'index.html')), false, '失败的构建不应留下半成品');
   assert.equal(fs.readdirSync(fakeRepo).some((name) => name.startsWith('.dist.tmp-')), false, '失败后应清理暂存目录');
+});
+
+test('时间线数据文件是可选的：删除或清空 timeline-data.js 后仍可构建，构建本身不要求它存在', async () => {
+  const fakeRepo = tempDir();
+  fs.mkdirSync(path.join(fakeRepo, 'site'), { recursive: true });
+  fs.cpSync(SITE_DIR, path.join(fakeRepo, 'site'), { recursive: true });
+  const dataFile = path.join(fakeRepo, 'site', 'timeline-data.js');
+  fs.rmSync(dataFile);
+
+  const withoutData = await buildStaticSite({ repoRoot: fakeRepo, sourceDir: 'site', outDir: 'dist' });
+  assert.ok(withoutData.pages.includes('timeline.html'));
+  assert.equal(withoutData.files.includes('timeline-data.js'), false);
+  assert.equal(fs.existsSync(path.join(fakeRepo, 'dist', 'timeline-data.js')), false);
+  assert.equal(fs.existsSync(path.join(fakeRepo, 'dist', 'timeline.js')), true, '渲染器仍应发布');
+
+  fs.writeFileSync(dataFile, '', 'utf8');
+  const withEmpty = await buildStaticSite({ repoRoot: fakeRepo, sourceDir: 'site', outDir: 'dist' });
+  assert.equal(withEmpty.files.includes('timeline-data.js'), true);
+  assert.equal(fs.statSync(path.join(fakeRepo, 'dist', 'timeline-data.js')).size, 0, '空数据文件应原样发布，页面在浏览器里留白');
 });

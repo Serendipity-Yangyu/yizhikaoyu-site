@@ -512,6 +512,18 @@ button {
   letter-spacing: 0.04em;
 }
 
+.timeline-message {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.9;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
 .timeline-track {
   position: relative;
   max-width: 1120px;
@@ -1519,6 +1531,12 @@ button {
     letter-spacing: 0.025em;
   }
 
+  .timeline-message {
+    padding-inline: 22px;
+    font-size: 13px;
+    line-height: 1.85;
+  }
+
   .timeline-track {
     padding-left: 25px;
   }
@@ -1679,6 +1697,10 @@ button {
 
   .timeline-page .wrap,
   .timeline-intro {
+    padding-inline: 18px;
+  }
+
+  .timeline-message {
     padding-inline: 18px;
   }
 

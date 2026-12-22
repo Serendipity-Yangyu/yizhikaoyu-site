@@ -20,6 +20,7 @@ const REQUIRED_FILES = [
   'styles.css',
   'answer.js',
   'gate.js',
+  'timeline.js',
   'robots.txt',
   '_headers',
   'assets/favicon.svg',
